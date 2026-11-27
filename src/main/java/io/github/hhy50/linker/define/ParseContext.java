@@ -113,20 +113,24 @@ public class ParseContext {
             if (annotation.annotationType().getDeclaredAnnotation(Verify.Unique.class) != null) {
                 metadata.setUniqueAnnotation(annotation);
             }
-            Verify.Custom custom = annotation.annotationType().getDeclaredAnnotation(Verify.Custom.class);
-            if (custom != null) {
-                Verifier verifier = null;
-                try {
-                    verifier = custom.value().newInstance();
-                } catch (IllegalAccessException | InstantiationException e) {
-                    throw new VerifyException(e);
-                }
-                if (!verifier.test(method, annotation)) {
-                    throw new VerifyException(
-                            "method [" + method.getDeclaringClass() + "@" + method.getName() + "] verify failed");
-                }
-            }
             metadata.addAnnotation(annotation);
+        }
+        // 所有注解解析完成后再执行校验器，保证校验器能拿到完整的 metadata
+        for (Annotation annotation : declaredAnnotations) {
+            Verify.Custom custom = annotation.annotationType().getDeclaredAnnotation(Verify.Custom.class);
+            if (custom == null) {
+                continue;
+            }
+            Verifier verifier;
+            try {
+                verifier = custom.value().newInstance();
+            } catch (IllegalAccessException | InstantiationException e) {
+                throw new VerifyException(e);
+            }
+            if (!verifier.test(annotation, metadata)) {
+                throw new VerifyException(
+                        "method [" + method.getDeclaringClass() + "@" + method.getName() + "] verify failed");
+            }
         }
         return metadata;
     }
@@ -208,8 +212,6 @@ public class ParseContext {
      * @throws ClassNotFoundException the class not found exception
      */
     public MethodExprRef parseMethodExpr(AbsMethodMetadata metadata, final Tokens tokens) throws ClassNotFoundException {
-        String invokeSuper = metadata.getInvokeSuper();
-
         // Parse all steps first.
         Iterator<SplitToken> tokensIterator = tokens.splitWithMethod();
         ArrayList<SplitToken> tokenList = new ArrayList<>();
@@ -231,37 +233,60 @@ public class ParseContext {
                 }
             }
             if (methodToken != null) {
-                ParameterParser parametersParser = new ParameterParser(this, metadata, methodToken.getArgsToken());
-                String[] types = parametersParser.getParameterTypes();
-
-                MethodRef m;
-                m = matchesBuildinFunction(methodToken.methodName, types);
-                if (m == null) {
-                    Method method = ReflectUtil.matchMethod(curType, methodToken.methodName, invokeSuper, types);
-                    if (method != null) {
-                        m = new EarlyMethodRef(method);
-                        m.setSuperClass(invokeSuper);
-                    } else {
-                        // this 的方法列表里找不到，再到 @ImportStatic 导入的类里找静态方法
-                        Method importMethod = matchImportStaticMethod(metadata, methodToken.methodName, types);
-                        if (importMethod != null) {
-                            m = new ImportedStaticMethodRef(importMethod);
-                        } else {
-                            Boolean designateStatic = metadata.isDesignateStatic(methodToken.methodName);
-                            m = new RuntimeMethodRef(methodToken.methodName, types)
-                                    .setAutolink(metadata.isAutolink());
-                            ((RuntimeMethodRef) m).setStatic(designateStatic);
-                            m.setSuperClass(invokeSuper);
-                        }
-                    }
-                }
-                m.setIndexs(methodToken.getIndexs());
-                m.setNullable(methodToken.isNullable());
-                methodExprRef.addStepMethod(m, parametersParser.getParameterLoader());
+                MethodExprStep step = parseMethodStep(metadata, curType, methodToken);
+                methodExprRef.addStepMethod(step.getMethodRef(), step.getParameterLoader());
                 curType = Util.getClass(this.classLoader, methodExprRef.getReturnType().getClassName());
             }
         }
         return methodExprRef;
+    }
+
+    /**
+     *
+     * @param metadata    the method metadata
+     * @param curType     当前链路上的类型
+     * @param methodToken the method token
+     * @return the method expr step
+     * @throws ClassNotFoundException the class not found exception
+     */
+    MethodExprStep parseMethodStep(AbsMethodMetadata metadata, Class<?> curType, MethodToken methodToken) throws ClassNotFoundException {
+        ParameterParser parametersParser = new ParameterParser(this, metadata, methodToken.getArgsToken());
+        String[] types = parametersParser.getParameterTypes();
+
+        MethodRef methodRef = matchesBuildinFunction(methodToken.methodName, types);
+        if (methodRef == null) {
+            methodRef = matchMethodRef(metadata, curType, methodToken.methodName, types);
+        }
+        methodRef.setSuperClass(metadata.getInvokeSuper());
+        methodRef.setIndexs(methodToken.getIndexs());
+        methodRef.setNullable(methodToken.isNullable());
+        return new MethodExprStep(methodRef, parametersParser.getParameterLoader());
+    }
+
+    /**
+     *
+     * @param metadata   the method metadata
+     * @param curType    当前链路上的类型
+     * @param methodName the method name
+     * @param types      the arg types
+     * @return the method ref
+     */
+    private MethodRef matchMethodRef(AbsMethodMetadata metadata, Class<?> curType, String methodName, String[] types) {
+        Method method = ReflectUtil.matchMethod(curType, methodName, metadata.getInvokeSuper(), types);
+        if (method != null) {
+            return new EarlyMethodRef(method);
+        }
+
+        // this 的方法列表里找不到，再到 @ImportStatic 导入的类里找静态方法
+        Method importMethod = matchImportStaticMethod(metadata, methodName, types);
+        if (importMethod != null) {
+            return new ImportedStaticMethodRef(importMethod);
+        }
+
+        Boolean designateStatic = metadata.isDesignateStatic(methodName);
+        RuntimeMethodRef runtimeMethodRef = new RuntimeMethodRef(methodName, types).setAutolink(metadata.isAutolink());
+        runtimeMethodRef.setStatic(designateStatic);
+        return runtimeMethodRef;
     }
 
 

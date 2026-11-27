@@ -1,5 +1,6 @@
 package io.github.hhy50.linker.annotations;
 
+import io.github.hhy50.linker.define.md.AbsMethodMetadata;
 import io.github.hhy50.linker.exceptions.VerifyException;
 import io.github.hhy50.linker.util.StringUtil;
 import io.github.hhy50.linker.util.Verifier;
@@ -109,8 +110,9 @@ public interface Field {
      */
     class GetterVerifier implements Verifier {
         @Override
-        public boolean test(Method method, Annotation anno) {
+        public boolean test(Annotation anno, AbsMethodMetadata metadata) {
             assert anno.annotationType() == Getter.class || anno.annotationType() == StaticGetter.class;
+            Method method = metadata.getReflect();
             String f = null;
             if (anno.annotationType() == Getter.class) {
                 f = ((Getter) anno).value();
@@ -132,8 +134,9 @@ public interface Field {
      */
     class SetterVerifier implements Verifier {
         @Override
-        public boolean test(Method method, Annotation anno) {
+        public boolean test(Annotation anno, AbsMethodMetadata metadata) {
             assert anno.annotationType() == Setter.class || anno.annotationType() == StaticSetter.class;
+            Method method = metadata.getReflect();
 
             String f = null;
             if (anno.annotationType() == Setter.class) {

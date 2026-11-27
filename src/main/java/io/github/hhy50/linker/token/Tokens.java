@@ -59,6 +59,27 @@ public class Tokens implements Iterable<Token>, Token {
     }
 
     /**
+     * 统计 token 链中的方法调用个数，包括方法参数里的嵌套表达式。
+     *
+     * @return the int
+     */
+    public int countMethods() {
+        return countMethods(this);
+    }
+
+    private static int countMethods(Iterable<Token> tokens) {
+        int count = 0;
+        for (Token token : tokens) {
+            if (token.kind() == Kind.Method) {
+                count += 1 + countMethods(((MethodToken) token).getArgsToken());
+            } else if (token.kind() == Kind.Tokens) {
+                count += countMethods((Tokens) token);
+            }
+        }
+        return count;
+    }
+
+    /**
      * The type Node.
      */
     static class Node {

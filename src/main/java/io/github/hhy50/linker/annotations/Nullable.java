@@ -1,6 +1,7 @@
 package io.github.hhy50.linker.annotations;
 
 
+import io.github.hhy50.linker.define.md.AbsMethodMetadata;
 import io.github.hhy50.linker.exceptions.VerifyException;
 import io.github.hhy50.linker.util.Verifier;
 
@@ -43,7 +44,8 @@ public interface Nullable {
         public static final String[] boolValues = {"true", "false"};
 
         @Override
-        public boolean test(Method method, Annotation annotation) {
+        public boolean test(Annotation annotation, AbsMethodMetadata metadata) {
+            Method method = metadata.getReflect();
             Class<?> returnType = method.getReturnType();
             if (!method.getReturnType().isPrimitive()) {
                 throw new VerifyException("method ["+method.getDeclaringClass()+"@"+method.getName()+"] "+
