@@ -16,6 +16,7 @@ import java.util.*;
 import java.util.stream.Stream;
 
 /**
+ * The type Method binding.
  */
 public class MethodBinding {
 
@@ -181,6 +182,7 @@ public class MethodBinding {
     }
 
     /**
+     * Sets expr.
      *
      * @param expr the expr
      */
@@ -266,6 +268,11 @@ public class MethodBinding {
         return uniqueAnno instanceof io.github.hhy50.linker.annotations.Method.Constructor;
     }
 
+    /**
+     * Get exceptions class [ ].
+     *
+     * @return the class [ ]
+     */
     public Class<? extends Throwable>[] getExceptions() {
         TrycatchException declaredAnnotation = this.reflect.getDeclaredAnnotation(TrycatchException.class);
         if (declaredAnnotation != null) {
@@ -274,10 +281,18 @@ public class MethodBinding {
         return new Class[0];
     }
 
+    /**
+     * Intercept binding.
+     */
     public void interceptBinding() {
         this.interceptors.interceptBinding(this);
     }
 
+    /**
+     * Intercept tokens.
+     *
+     * @param tokens the tokens
+     */
     public void interceptTokens(Tokens tokens) {
         this.interceptors.interceptTokens(this, tokens);
     }

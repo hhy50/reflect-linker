@@ -24,6 +24,9 @@ import java.util.List;
 import static io.github.hhy50.linker.generate.MethodHandle.typeCast;
 import static io.github.hhy50.linker.util.ParseUtil.getRawType;
 
+/**
+ * The type Parameter parser.
+ */
 public class ParameterParser implements ParameterLoader {
 
     private final BindingProcessor processor;
@@ -32,6 +35,14 @@ public class ParameterParser implements ParameterLoader {
     private final List<String> parameters;
     private final List<ArgumentLoader> argumentLoaders;
 
+    /**
+     * Instantiates a new Parameter parser.
+     *
+     * @param processor the processor
+     * @param binding   the binding
+     * @param argsToken the args token
+     * @throws ClassNotFoundException the class not found exception
+     */
     public ParameterParser(BindingProcessor processor, MethodBinding binding, ArgsToken argsToken) throws ClassNotFoundException {
         this.processor = processor;
         this.binding = binding;
@@ -42,14 +53,29 @@ public class ParameterParser implements ParameterLoader {
         parse();
     }
 
+    /**
+     * Get parameter types string [ ].
+     *
+     * @return the string [ ]
+     */
     public String[] getParameterTypes() {
         return this.parameters.stream().toArray(String[]::new);
     }
 
+    /**
+     * Gets parameter loader.
+     *
+     * @return the parameter loader
+     */
     public ParameterLoader getParameterLoader() {
         return this;
     }
 
+    /**
+     * Parse.
+     *
+     * @throws ClassNotFoundException the class not found exception
+     */
     void parse() throws ClassNotFoundException {
         Parameter[] parameters = binding.getParameters();
         if (binding.isConstructor() || argsToken.isPlaceholderAll()) {
@@ -126,10 +152,26 @@ public class ParameterParser implements ParameterLoader {
 
     private interface ArgumentLoader {
 
+        /**
+         * Gets parameter type.
+         *
+         * @return the parameter type
+         */
         String getParameterType();
 
+        /**
+         * Load chain action.
+         *
+         * @param methodArgs the method args
+         * @return the chain action
+         */
         ChainAction<VarInst> load(ChainAction<VarInst[]> methodArgs);
 
+        /**
+         * Define.
+         *
+         * @param classImplBuilder the class impl builder
+         */
         default void define(InvokeClassImplBuilder classImplBuilder) {
         }
     }

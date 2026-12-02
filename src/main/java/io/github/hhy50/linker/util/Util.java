@@ -83,7 +83,11 @@ public class Util {
     }
 
     /**
+     * Expand field index type class.
      *
+     * @param index the index
+     * @param field the field
+     * @return the class
      */
     public static Class<?> expandFieldIndexType(List<Object> index, Field field) {
         Class<?> currentType = field.getType();
@@ -108,6 +112,12 @@ public class Util {
         return currentType;
     }
 
+    /**
+     * Gets list item type.
+     *
+     * @param genericType the generic type
+     * @return the list item type
+     */
     public static Type getListItemType(Type genericType) {
         if (genericType instanceof ParameterizedType) {
             Type[] typeArguments = ((ParameterizedType) genericType).getActualTypeArguments();
@@ -116,6 +126,12 @@ public class Util {
         return Object.class;
     }
 
+    /**
+     * Expand index class.
+     *
+     * @param type the type
+     * @return the class
+     */
     public static Class<?> expandIndex(Type type) {
         if (type instanceof Class) return (Class<?>) type;
         if (type instanceof ParameterizedType) return (Class<?>) ((ParameterizedType) type).getRawType();

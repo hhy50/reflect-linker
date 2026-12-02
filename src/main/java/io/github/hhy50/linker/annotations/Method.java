@@ -49,8 +49,7 @@ public interface Method {
     }
 
     /**
-     * @InvokeSuper 的校验器：该注解只能修饰一个方法调用，
-     * 因此表达式中必须有且仅有一个方法 token，不允许出现第二个方法调用。
+     * The type Invoke super verifier.
      */
     class InvokeSuperVerifier implements BindingInterceptor {
         @Override

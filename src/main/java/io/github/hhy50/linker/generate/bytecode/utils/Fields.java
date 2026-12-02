@@ -22,7 +22,7 @@ public class Fields {
      * Of field.
      *
      * @param name the field name
-     * @param type      the type
+     * @param type the type
      * @return the field
      */
     public static FieldVarInst of(String name, Type type) {
@@ -33,7 +33,7 @@ public class Fields {
      * Of static field.
      *
      * @param name the field name
-     * @param type      the type
+     * @param type the type
      * @return the field
      */
     public static FieldVarInst ofStatic(String name, Type type) {
@@ -43,9 +43,9 @@ public class Fields {
     /**
      * Of static field.
      *
-     * @param owner     the owner
-     * @param name the field name
-     * @param type      the type
+     * @param owner the owner
+     * @param name  the field name
+     * @param type  the type
      * @return the field
      */
     public static FieldVarInst ofStatic(String owner, String name, Type type) {
@@ -55,8 +55,8 @@ public class Fields {
     /**
      * Of static field.
      *
-     * @param owner     the owner
-     * @param name the field name
+     * @param owner the owner
+     * @param name  the field name
      * @return the field
      * @throws NoSuchFieldException the no such field exception
      */
@@ -68,8 +68,8 @@ public class Fields {
     /**
      * Of field with store.
      *
-     * @param name the field name
-     * @param action    the action
+     * @param name   the field name
+     * @param action the action
      * @return the field
      */
     public static Action ofStore(String name, Action action) {

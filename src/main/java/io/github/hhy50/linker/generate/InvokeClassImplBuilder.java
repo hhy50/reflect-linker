@@ -89,10 +89,11 @@ public class InvokeClassImplBuilder extends AsmClassBuilder {
     }
 
     /**
+     * Define method handle method handle field var inst.
      *
-     * @param name
-     * @param methodType
-     * @return
+     * @param name       the name
+     * @param methodType the method type
+     * @return the method handle field var inst
      */
     public MethodHandleFieldVarInst defineMethodHandle(String name, Type methodType) {
         name = name + "_mh_" +  RandomUtil.getRandomString(5);
@@ -100,9 +101,10 @@ public class InvokeClassImplBuilder extends AsmClassBuilder {
     }
 
     /**
+     * Define lookup class class type field var inst.
      *
      * @param name name
-     * @return
+     * @return the class type field var inst
      */
     public ClassTypeFieldVarInst defineLookupClass(String name) {
         name = name + "_lookup_" +  RandomUtil.getRandomString(5);

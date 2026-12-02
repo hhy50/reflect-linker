@@ -25,7 +25,7 @@ public class EarlyFieldRef extends FieldRef {
     /**
      * Instantiates a new Early field ref.
      *
-     * @param field    the field
+     * @param field the field
      */
     public EarlyFieldRef(Field field) {
         super(field.getName());
@@ -36,7 +36,7 @@ public class EarlyFieldRef extends FieldRef {
     /**
      * Instantiates a new Early field ref.
      *
-     * @param name  the name
+     * @param name      the name
      * @param fieldType the fieldType
      */
     public EarlyFieldRef(String name, Class<?> fieldType) {

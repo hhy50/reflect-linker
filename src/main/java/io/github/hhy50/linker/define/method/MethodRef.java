@@ -76,6 +76,8 @@ public abstract class MethodRef {
     public abstract MethodHandle defineInvoker();
 
     /**
+     * Gets method type.
+     *
      * @return the generic type
      */
     public abstract Type getMethodType();

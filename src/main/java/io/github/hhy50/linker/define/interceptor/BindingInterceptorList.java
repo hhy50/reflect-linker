@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+/**
+ * The type Binding interceptor list.
+ */
 public final class BindingInterceptorList implements BindingInterceptor {
 
     private final List<BindingInterceptor> bindingInterceptors = new ArrayList<>();

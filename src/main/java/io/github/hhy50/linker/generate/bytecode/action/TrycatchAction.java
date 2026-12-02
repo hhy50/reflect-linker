@@ -10,17 +10,37 @@ import java.util.function.Function;
 import static io.github.hhy50.linker.generate.bytecode.action.Actions.empty;
 import static io.github.hhy50.linker.generate.bytecode.action.Actions.withVisitor;
 
+/**
+ * The type Trycatch action.
+ */
 public class TrycatchAction implements LoadAction {
 
+    /**
+     * The Ts.
+     */
     Label ts = new Label();
+    /**
+     * The Te.
+     */
     Label te = new Label();
+    /**
+     * The Cs.
+     */
     Label cs = new Label();
+    /**
+     * The Ce.
+     */
     Label ce = new Label();
 
     private Action tryblock;
 
     private Action catchblock;
 
+    /**
+     * Instantiates a new Trycatch action.
+     *
+     * @param tryblock the tryblock
+     */
     public TrycatchAction(Action tryblock) {
         Action trybefore = withVisitor(mv -> mv.visitLabel(ts));
 
@@ -30,6 +50,13 @@ public class TrycatchAction implements LoadAction {
         });
     }
 
+    /**
+     * Catch trycatch action.
+     *
+     * @param e          the e
+     * @param catchblock the catchblock
+     * @return the trycatch action
+     */
     public TrycatchAction _catch(Type e, Function<VarInst, Action> catchblock) {
         this.catchblock = withVisitor(mv -> mv.visitLabel(cs), (Action) body -> {
             body.append(catchblock.apply(body.newLocalVar(e, null, empty())));

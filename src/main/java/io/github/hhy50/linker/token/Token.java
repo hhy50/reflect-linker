@@ -7,6 +7,11 @@ import java.util.List;
  */
 public interface Token {
 
+    /**
+     * As tokens tokens.
+     *
+     * @return the tokens
+     */
     default Tokens asTokens() {
         if (kind() == Token.Kind.Tokens) {
             return (Tokens) this;

@@ -34,6 +34,11 @@ public class RuntimeMethodRef extends MethodRef {
         return new RuntimeMethodInvoker(this);
     }
 
+    /**
+     * Gets lookup type.
+     *
+     * @return the lookup type
+     */
     public Type getLookupType() {
         return Type.getMethodType(ObjectVar.TYPE, this.argsType);
     }

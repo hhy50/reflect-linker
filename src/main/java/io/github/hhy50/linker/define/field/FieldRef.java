@@ -25,7 +25,7 @@ public abstract class FieldRef  {
     /**
      * Instantiates a new Field ref.
      *
-     * @param name     the name
+     * @param name the name
      */
     public FieldRef(String name) {
         this.name = name;
@@ -43,6 +43,7 @@ public abstract class FieldRef  {
     /**
      * 获取字段在生成的代码中的占位类型
      * 1. 如果字段实际类型是不可访问（default, private） 会使用object代替
+     *
      * @return the type
      */
     public Type getType() {
@@ -58,6 +59,11 @@ public abstract class FieldRef  {
         return Object.class;
     }
 
+    /**
+     * Gets return type.
+     *
+     * @return the return type
+     */
     public Class getReturnType() {
         return Object.class;
     }

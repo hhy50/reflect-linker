@@ -132,6 +132,13 @@ public class ReflectUtil {
         return null;
     }
 
+    /**
+     * New instance t.
+     *
+     * @param <T>   the type parameter
+     * @param clazz the clazz
+     * @return the t
+     */
     public static <T> T newInstance(Class<? extends T> clazz) {
         try {
             return clazz.newInstance();

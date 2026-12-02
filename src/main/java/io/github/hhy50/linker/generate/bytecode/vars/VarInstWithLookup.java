@@ -16,7 +16,7 @@ public class VarInstWithLookup extends VarInst {
     /**
      * Instantiates a new Var inst with lookup.
      *
-     * @param varInst     the var inst
+     * @param varInst                 the var inst
      * @param lookupClassFieldVarInst the lookup class
      */
     public VarInstWithLookup(VarInst varInst, ClassTypeFieldVarInst lookupClassFieldVarInst) {
@@ -28,9 +28,9 @@ public class VarInstWithLookup extends VarInst {
     /**
      * Instantiates a new Var inst with lookup.
      *
-     * @param varInst     the var inst
+     * @param varInst                 the var inst
      * @param lookupClassFieldVarInst the lookup class
-     * @param defaultType the default type
+     * @param defaultType             the default type
      */
     public VarInstWithLookup(VarInst varInst, ClassTypeFieldVarInst lookupClassFieldVarInst, Type defaultType) {
         this.varInst = varInst;

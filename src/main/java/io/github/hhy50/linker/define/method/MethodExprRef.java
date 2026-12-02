@@ -47,6 +47,12 @@ public class MethodExprRef extends MethodRef {
         this.returnType = methodRef.getReturnType();
     }
 
+    /**
+     * Add step method.
+     *
+     * @param methodRef the method ref
+     * @param loader    the loader
+     */
     public void addStepMethod(MethodRef methodRef, ParameterLoader loader) {
         this.stepMethods.add(new MethodExprStep(methodRef, loader));
         this.returnType = methodRef.getReturnType();
@@ -55,6 +61,12 @@ public class MethodExprRef extends MethodRef {
         this.analyse(type, loader.getArgsToken());
     }
 
+    /**
+     * Analyse.
+     *
+     * @param methodType the method type
+     * @param argsToken  the args token
+     */
     public void analyse(Type methodType, ArgsToken argsToken) {
         Map<Integer, Type> indexTable = new HashMap<>();
         Type[] argumentTypes = methodType.getArgumentTypes();
@@ -88,6 +100,11 @@ public class MethodExprRef extends MethodRef {
         }
     }
 
+    /**
+     * Gets exception types.
+     *
+     * @return the exception types
+     */
     public List<Type> getExceptionTypes() {
         return exceptionTypes;
     }

@@ -63,6 +63,13 @@ public class ChainAction<T> extends AbstractChain<T> {
         });
     }
 
+    /**
+     * Join 2 chain action.
+     *
+     * @param chain1 the chain 1
+     * @param chain2 the chain 2
+     * @return the chain action
+     */
     public static ChainAction<VarInst[]> join2(ChainAction<VarInst[]> chain1, ChainAction<VarInst> chain2) {
         return ChainAction.of(body -> {
             VarInst[] varInsts = chain1.doChain(body);

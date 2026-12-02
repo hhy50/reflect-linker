@@ -47,10 +47,10 @@ public class FieldVarInst extends VarInst {
     /**
      * Instantiates a new FieldVarInst.
      *
-     * @param access    the access
-     * @param owner     the owner
-     * @param name the field name
-     * @param type      the type
+     * @param access the access
+     * @param owner  the owner
+     * @param name   the field name
+     * @param type   the type
      */
     public FieldVarInst(int access, String owner, String name, Type type) {
         this.access = access;

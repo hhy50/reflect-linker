@@ -101,6 +101,12 @@ public class Methods {
         return new InvokeSupper(superOwner, md);
     }
 
+    /**
+     * Invoker static method invoke action.
+     *
+     * @param md the md
+     * @return the method invoke action
+     */
     public static MethodInvokeAction invokerStatic(MethodDescriptor md) {
         return new InvokeStatic(md);
     }
@@ -189,7 +195,15 @@ public class Methods {
     }
 
 
+    /**
+     * The type Invoke static.
+     */
     static class InvokeStatic extends MethodInvokeAction {
+        /**
+         * Instantiates a new Invoke static.
+         *
+         * @param md the md
+         */
         public InvokeStatic(MethodDescriptor md) {
             super(md);
         }

@@ -21,11 +21,15 @@ public @interface ImportStatic {
 
     /**
      * 导入的单个类
+     *
+     * @return the class [ ]
      */
     Class<?>[] value() default {};
 
     /**
      * 导入的类名列表，每个元素内还支持用逗号分割多个类名
+     *
+     * @return the string [ ]
      */
     String[] classes() default {};
 }

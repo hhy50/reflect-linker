@@ -19,6 +19,11 @@ public class PlaceholderToken implements Token {
         this.index = index;
     }
 
+    /**
+     * Gets index.
+     *
+     * @return the index
+     */
     public int getIndex() {
         return index;
     }

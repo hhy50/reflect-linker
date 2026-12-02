@@ -68,6 +68,7 @@ public class BindingProcessor {
     }
 
     /**
+     * Process list.
      *
      * @return the list
      * @throws ClassNotFoundException the class not found exception
@@ -127,6 +128,7 @@ public class BindingProcessor {
     }
 
     /**
+     * Resolve method ref method expr ref.
      *
      * @param binding the method binding
      * @return the method expr ref
@@ -211,6 +213,7 @@ public class BindingProcessor {
     }
 
     /**
+     * Bind method step method expr step.
      *
      * @param binding     the method binding
      * @param curType     当前链路上的类型
@@ -312,6 +315,13 @@ public class BindingProcessor {
     }
 
 
+    /**
+     * Matches buildin function method ref.
+     *
+     * @param name  the name
+     * @param types the types
+     * @return the method ref
+     */
     static MethodRef matchesBuildinFunction(String name, String[] types) {
         if (name.equals("class")) {
             return new ClassBuildinMethodRef();

@@ -49,9 +49,9 @@ public abstract class Invoker extends MethodHandle {
     /**
      * Instantiates a new Invoker.
      *
-     * @param lookupName  the lookup name
-     * @param lookupType  the lookup type
-     * @param superClass  the super class
+     * @param lookupName the lookup name
+     * @param lookupType the lookup type
+     * @param superClass the super class
      */
     public Invoker(String lookupName, Type lookupType, String superClass) {
         this.lookupName = lookupName;

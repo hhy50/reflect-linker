@@ -38,7 +38,7 @@ public class TargetFieldGetter extends Getter {
      * Instantiates a new Target field getter.
      *
      * @param targetFieldRef the target field ref
-     * @param decl       the decl
+     * @param decl           the decl
      */
     public TargetFieldGetter(EarlyFieldRef targetFieldRef, InterfaceDecl decl) {
         super(targetFieldRef);

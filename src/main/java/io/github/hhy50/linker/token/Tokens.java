@@ -58,6 +58,11 @@ public class Tokens implements Iterable<Token>, Token {
         return new IteratorSplitMethod(this);
     }
 
+    /**
+     * Count methods int.
+     *
+     * @return the int
+     */
     public int countMethods() {
         int count = 0;
         for (Token token : this) {

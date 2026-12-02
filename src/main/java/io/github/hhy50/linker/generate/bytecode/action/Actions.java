@@ -52,6 +52,12 @@ public interface Actions {
         return withVisitor(mv -> mv.visitInsn(Opcodes.ACONST_NULL));
     }
 
+    /**
+     * Throw e action.
+     *
+     * @param e the e
+     * @return the action
+     */
     static Action throwE(VarInst e) {
         return withVisitor(e, mv -> mv.visitInsn(Opcodes.ATHROW));
     }
@@ -192,12 +198,14 @@ public interface Actions {
      * withVisitor action.
      *
      * @param mvApply the mv apply
+     * @param actions the actions
      * @return the action
      */
     static Action withVisitor(Consumer<MethodVisitor> mvApply, Action... actions) {
         Action mvWrite = body -> mvApply.accept(body.getWriter());
         return mvWrite.andThen(of(actions));
     }
+
     /**
      * withWrite action.
      *
@@ -275,6 +283,12 @@ public interface Actions {
         return withVisitor(mv -> AsmUtil.areturn(mv, Type.VOID_TYPE));
     }
 
+    /**
+     * Try trycatch action.
+     *
+     * @param tryblock the tryblock
+     * @return the trycatch action
+     */
     static TrycatchAction _try(Action tryblock) {
         return new TrycatchAction(tryblock);
     }

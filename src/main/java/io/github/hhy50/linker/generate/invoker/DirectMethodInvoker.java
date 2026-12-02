@@ -19,10 +19,15 @@ public class DirectMethodInvoker extends MethodHandle {
 
     private final Method reflect;
 
+    /**
+     * The Inline action.
+     */
     protected BiFunction<VarInst, VarInst[], VarInst> inlineAction;
 
     /**
      * Instantiates a new Early method invoker.
+     *
+     * @param reflect the reflect
      */
     public DirectMethodInvoker(Method reflect) {
         this.reflect = reflect;

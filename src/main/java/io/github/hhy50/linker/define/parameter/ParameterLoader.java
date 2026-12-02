@@ -8,26 +8,39 @@ import io.github.hhy50.linker.generate.bytecode.vars.VarInst;
 import io.github.hhy50.linker.generate.invoker.Getter;
 import io.github.hhy50.linker.token.ArgsToken;
 
+/**
+ * The interface Parameter loader.
+ */
 public interface ParameterLoader {
 
+    /**
+     * Define.
+     *
+     * @param classImplBuilder the class impl builder
+     */
     default void define(InvokeClassImplBuilder classImplBuilder) {
     }
 
     /**
+     * Load step args chain action.
      *
-     * @param mh
-     * @param argsChainAction
-     * @return
+     * @param mh              the mh
+     * @param argsChainAction the args chain action
+     * @return the chain action
      */
     public ChainAction<VarInst[]> loadStepArgs(MethodHandle mh, ChainAction<VarInst[]> argsChainAction);
 
     /**
+     * Gets args token.
      *
-     * @return
+     * @return the args token
      */
     public ArgsToken getArgsToken();
 
 
+    /**
+     * The constant DEFAULT.
+     */
     public static final ParameterLoader DEFAULT = new  ParameterLoader() {
         @Override
         public ChainAction<VarInst[]> loadStepArgs(MethodHandle mh, ChainAction<VarInst[]> argsChainAction) {

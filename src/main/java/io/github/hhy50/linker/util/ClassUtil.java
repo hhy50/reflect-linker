@@ -164,9 +164,10 @@ public class ClassUtil {
     }
 
     /**
+     * Gets box type.
      *
-     * @param clazz
-     * @return
+     * @param clazz the clazz
+     * @return the box type
      */
     public static Class<?> getBoxType(Class<?> clazz) {
         if (clazz == byte.class) return Byte.class;

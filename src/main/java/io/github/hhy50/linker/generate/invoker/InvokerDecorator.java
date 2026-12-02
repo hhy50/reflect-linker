@@ -22,7 +22,7 @@ public class InvokerDecorator extends AbstractDecorator {
     /**
      * Instantiates a new Invoker decorator.
      *
-     * @param invoker  the invoker
+     * @param invoker the invoker
      * @param binding the method decl
      */
     public InvokerDecorator(MethodExprInvoker invoker, MethodBinding binding) {

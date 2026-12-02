@@ -48,9 +48,9 @@ public abstract class MethodHandle {
     /**
      * Init static method handle.
      *
-     * @param mhFieldVarInst    the mh field
-     * @param lookupClass the lookup class
-     * @param isStatic    the is static
+     * @param mhFieldVarInst the mh field
+     * @param lookupClass    the lookup class
+     * @param isStatic       the is static
      * @return the action
      */
     protected Action initStaticMethodHandle(MethodHandleFieldVarInst mhFieldVarInst, ClassTypeVarInst lookupClass, boolean isStatic) {
@@ -60,8 +60,8 @@ public abstract class MethodHandle {
     /**
      * Mh reassign.
      *
-     * @param mhFieldVarInst    the mh field
-     * @param lookupClass the lookup class
+     * @param mhFieldVarInst          the mh field
+     * @param lookupClassFieldVarInst the lookup class field var inst
      * @return the action
      */
     protected Action initRuntimeMethodHandle(MethodHandleFieldVarInst mhFieldVarInst, ClassTypeFieldVarInst lookupClassFieldVarInst) {
@@ -71,10 +71,10 @@ public abstract class MethodHandle {
     /**
      * Check look class.
      *
-     * @param lookupClass     the lookup class
-     * @param varInst         the var inst
-     * @param prevLookupClass the prev lookup class
-     * @param defaultType     the default type
+     * @param lookupClassFieldVarInst the lookup class field var inst
+     * @param varInst                 the var inst
+     * @param prevLookupClass         the prev lookup class
+     * @param defaultType             the default type
      * @return the action
      */
     protected Action checkLookClass(ClassTypeFieldVarInst lookupClassFieldVarInst, VarInst varInst, VarInst prevLookupClass, VarInst defaultType) {
@@ -105,9 +105,9 @@ public abstract class MethodHandle {
     /**
      * Static check class.
      *
-     * @param lookupClass   the lookup class
-     * @param prevFieldName the prev field name
-     * @param prevLookup    the prev lookup
+     * @param lookupClassFieldVarInst the lookup class field var inst
+     * @param prevFieldName           the prev field name
+     * @param prevLookup              the prev lookup
      * @return the action
      */
     protected Action staticCheckClass(ClassTypeFieldVarInst lookupClassFieldVarInst, String prevFieldName, Action prevLookup) {
@@ -122,8 +122,8 @@ public abstract class MethodHandle {
     /**
      * Check method handle.
      *
-     * @param lookupClass the lookup class
-     * @param mhFieldVarInst    the mh field
+     * @param lookupClassFieldVarInst the lookup class field var inst
+     * @param mhFieldVarInst          the mh field
      * @return the action
      */
     protected Action checkMethodHandle(ClassTypeFieldVarInst lookupClassFieldVarInst, MethodHandleFieldVarInst mhFieldVarInst) {
