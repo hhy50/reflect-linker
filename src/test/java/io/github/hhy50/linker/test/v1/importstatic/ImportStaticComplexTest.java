@@ -77,7 +77,7 @@ public class ImportStaticComplexTest {
     }
 
     @Target.Bind("io.github.hhy50.linker.test.v1.importstatic.ImportStaticComplexTest$Ctx")
-    @ImportStatic(UtilA.class)
+    @ImportStatic({UtilA.class})
     public interface L {
 
         // ===== this 优先（签名完全相同的实例方法 vs 导入的静态方法） =====

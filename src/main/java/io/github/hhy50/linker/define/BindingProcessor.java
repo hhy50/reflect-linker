@@ -370,8 +370,8 @@ public class BindingProcessor {
 
     private List<Class<?>> resolveImportStaticClasses(ImportStatic anno) {
         List<Class<?>> classes = new ArrayList<>();
-        if (anno.value() != void.class) {
-            classes.add(anno.value());
+        if (anno.value().length > 0) {
+            classes.addAll(Arrays.asList(anno.value()));
         }
         for (String names : anno.classes()) {
             // 每个元素内支持逗号分割多个类名

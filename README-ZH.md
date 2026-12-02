@@ -35,7 +35,7 @@ linker。
 <dependency>
     <groupId>io.github.hhy50</groupId>
     <artifactId>reflect-linker</artifactId>
-    <version>2.0.0</version>
+    <version>2.0.3</version>
 </dependency>
 ```
 
@@ -108,7 +108,7 @@ public class Example {
 | `@Runtime.Static`                                   | 指定某些运行时字段/方法按静态成员处理    |
 | `@Autolink`                                         | 自动把参数或返回值包装/解包为 linker |
 | `@ImportStatic`                                     | 把指定类的静态方法/静态字段加入查找过程（this 优先） |
-| ~~`@Target.Bind("full.class.Name")`~~               | ~~显式绑定目标类~~            |
+| `@Target.Bind("full.class.Name")`              | ~~显式绑定目标类~~            |
 
 ### `expr` 示例
 
@@ -141,13 +141,9 @@ public class Example {
 import io.github.hhy50.linker.annotations.Method;
 import io.github.hhy50.linker.annotations.Target;
 
-@Target.Bind("java.util.ArrayList")
 interface ArrayListLinker {
     @Method.Constructor
     ArrayListLinker newList();
-
-    @Method.Expr("add(..)")
-    void add(Object value);
 }
 ```
 
