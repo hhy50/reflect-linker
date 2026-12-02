@@ -1,24 +1,25 @@
-package io.github.hhy50.linker.define.md;
+package io.github.hhy50.linker.define;
 
 import io.github.hhy50.linker.annotations.*;
 import io.github.hhy50.linker.annotations.Runtime;
+import io.github.hhy50.linker.define.interceptor.BindingInterceptor;
+import io.github.hhy50.linker.define.interceptor.BindingInterceptorList;
 import io.github.hhy50.linker.exceptions.VerifyException;
+import io.github.hhy50.linker.token.Tokens;
 import io.github.hhy50.linker.util.AnnotationUtils;
+import io.github.hhy50.linker.util.ReflectUtil;
 import io.github.hhy50.linker.util.StringUtil;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Parameter;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * The type Abs method metadata.
  */
-public class AbsMethodMetadata {
+public class MethodBinding {
 
-    private final AbsInterfaceMetadata parent;
+    private final InterfaceDecl parent;
 
     /**
      *
@@ -42,12 +43,20 @@ public class AbsMethodMetadata {
     private ImportStatic importStatic;
 
     /**
-     * Instantiates a new Abs method metadata.
+     */
+    private final BindingInterceptorList interceptors = new BindingInterceptorList();
+
+    /**
+     */
+    private String exprOverride;
+
+    /**
+     * Instantiates a new Method decl.
      *
      * @param parent  the parent
      * @param reflect the reflect
      */
-    public AbsMethodMetadata(AbsInterfaceMetadata parent, java.lang.reflect.Method reflect) {
+    public MethodBinding(InterfaceDecl parent, java.lang.reflect.Method reflect) {
         this.parent = parent;
         this.reflect = reflect;
     }
@@ -104,6 +113,12 @@ public class AbsMethodMetadata {
             this.importStatic = (ImportStatic) annotation;
             this.annotations.add(annotation);
         }
+
+        io.github.hhy50.linker.annotations.BindingInterceptor bindingInterceptorAnno = annotation.annotationType().getDeclaredAnnotation(io.github.hhy50.linker.annotations.BindingInterceptor.class);
+        if (bindingInterceptorAnno != null) {
+            BindingInterceptor interceptor = ReflectUtil.newInstance(bindingInterceptorAnno.value());
+            this.interceptors.add(interceptor);
+        }
     }
 
     /**
@@ -142,11 +157,14 @@ public class AbsMethodMetadata {
     }
 
     /**
-     * Gets expr.
+     * Gets expr. 拦截器在 BEFORE_PARSE 阶段替换过的表达式优先，其次是注解里的表达式。
      *
      * @return the expr
      */
     public String getExpr() {
+        if (exprOverride != null) {
+            return exprOverride;
+        }
         if (uniqueAnno instanceof Method.Expr) {
             return ((Method.Expr) uniqueAnno).value();
         } else if (uniqueAnno instanceof Field.Getter) {
@@ -159,8 +177,15 @@ public class AbsMethodMetadata {
             return ((Field.StaticSetter) uniqueAnno).value();
         }
 
-        return reflect.getName()+"("+ IntStream.range(0, reflect.getParameterCount())
-                .mapToObj(i -> "$"+i).collect(Collectors.joining(","))+")";
+        return reflect.getName()+"(..)";
+    }
+
+    /**
+     *
+     * @param expr the expr
+     */
+    public void setExpr(String expr) {
+        this.exprOverride = expr;
     }
 
     /**
@@ -247,5 +272,13 @@ public class AbsMethodMetadata {
             return declaredAnnotation.value();
         }
         return new Class[0];
+    }
+
+    public void interceptBinding() {
+        this.interceptors.interceptBinding(this);
+    }
+
+    public void interceptTokens(Tokens tokens) {
+        this.interceptors.interceptTokens(this, tokens);
     }
 }

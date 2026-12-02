@@ -6,8 +6,6 @@ import io.github.hhy50.linker.annotations.Verify;
 import io.github.hhy50.linker.define.field.EarlyFieldRef;
 import io.github.hhy50.linker.define.field.FieldRef;
 import io.github.hhy50.linker.define.field.RuntimeFieldRef;
-import io.github.hhy50.linker.define.md.AbsInterfaceMetadata;
-import io.github.hhy50.linker.define.md.AbsMethodMetadata;
 import io.github.hhy50.linker.define.method.*;
 import io.github.hhy50.linker.define.method.buildin.ClassBuildinMethodRef;
 import io.github.hhy50.linker.define.parameter.ParameterLoader;
@@ -16,7 +14,10 @@ import io.github.hhy50.linker.exceptions.ClassTypeNotMatchException;
 import io.github.hhy50.linker.exceptions.ParseException;
 import io.github.hhy50.linker.exceptions.VerifyException;
 import io.github.hhy50.linker.token.*;
-import io.github.hhy50.linker.util.*;
+import io.github.hhy50.linker.util.AnnotationUtils;
+import io.github.hhy50.linker.util.ClassUtil;
+import io.github.hhy50.linker.util.ReflectUtil;
+import io.github.hhy50.linker.util.Util;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
@@ -26,9 +27,9 @@ import java.lang.reflect.Modifier;
 import java.util.*;
 
 /**
- * The type Parse context.
+ * The type Binding context.
  */
-public class ParseContext {
+public class BindingProcessor {
 
     /**
      * The Class loader.
@@ -41,9 +42,9 @@ public class ParseContext {
     Class<?> rootType;
 
     /**
-     * The Class metadata.
+     * The Class binding.
      */
-    AbsInterfaceMetadata classMetadata;
+    InterfaceDecl interfaceDecl;
 
     /**
      * The Token parser.
@@ -56,91 +57,61 @@ public class ParseContext {
     private final Map<ImportStatic, List<Class<?>>> importStaticCache = new IdentityHashMap<>();
 
     /**
-     * Instantiates a new Parse context.
+     * Instantiates a new BindingProcessor.
      *
-     * @param classMetadata the class metadata
+     * @param interfaceDecl the interface decl
      * @param targetClass   the target class
      */
-    ParseContext(AbsInterfaceMetadata classMetadata, Class<?> targetClass) {
-        this.classMetadata = classMetadata;
+    BindingProcessor(InterfaceDecl interfaceDecl, Class<?> targetClass) {
+        this.interfaceDecl = interfaceDecl;
         this.rootType = targetClass;
     }
 
     /**
-     * Parse list.
      *
      * @return the list
      * @throws ClassNotFoundException the class not found exception
      * @throws ParseException         the parse exception
      */
-    public List<MethodExprRef> parse() throws ClassNotFoundException, ParseException {
-        return doParseClass();
-    }
-
-    private List<MethodExprRef> doParseClass() throws ClassNotFoundException, ParseException {
-        List<AbsMethodMetadata> metadatas = new ArrayList<>();
-        for (Method method : this.classMetadata.getMethods()) {
+    public List<MethodExprRef> process() throws ClassNotFoundException, ParseException {
+        List<Method> methods = new ArrayList<>();
+        for (Method method : this.interfaceDecl.getMethods()) {
             if (!Modifier.isAbstract(method.getModifiers()))
                 continue;
             if (AnnotationUtils.hasAnnotation(method.getDeclaringClass(), Builtin.class)) {
                 continue;
             }
-            AbsMethodMetadata metadata = preParse(classMetadata, method);
-            metadatas.add(metadata);
+
+            methods.add(method);
         }
 
-        List<MethodExprRef> methods = new ArrayList<>();
-        for (AbsMethodMetadata metadata : metadatas) {
-            MethodExprRef methodExprRef = parseMethod(metadata);
-            postParse(methodExprRef);
-            methods.add(methodExprRef);
+        List<MethodExprRef> methodRefs = new ArrayList<>();
+        for (Method method : methods) {
+            MethodBinding binding = newBinding(interfaceDecl, method);
+            binding.interceptBinding();
+
+            MethodExprRef methodExprRef = resolveMethodRef(binding);
+            methodRefs.add(methodExprRef);
         }
-        return methods;
+        return methodRefs;
     }
 
     /**
-     * Pre parse.
+     * Pre bind.
      *
-     * @param classMetadata the class metadata
+     * @param interfaceDecl the interface desc
      * @param method        the method
-     * @return the abs method metadata
+     * @return the abs method binding
      */
-    AbsMethodMetadata preParse(AbsInterfaceMetadata classMetadata, Method method) {
-        AbsMethodMetadata metadata = new AbsMethodMetadata(classMetadata, method);
-
-        Annotation[] declaredAnnotations = method.getDeclaredAnnotations();
-        for (Annotation annotation : declaredAnnotations) {
+    MethodBinding newBinding(InterfaceDecl interfaceDecl, Method method) {
+        MethodBinding binding = new MethodBinding(interfaceDecl, method);
+        for (Annotation annotation : method.getDeclaredAnnotations()) {
             if (annotation.annotationType().getDeclaredAnnotation(Verify.Unique.class) != null) {
-                metadata.setUniqueAnnotation(annotation);
+                binding.setUniqueAnnotation(annotation);
             }
-            metadata.addAnnotation(annotation);
+            binding.addAnnotation(annotation);
         }
-        // 所有注解解析完成后再执行校验器，保证校验器能拿到完整的 metadata
-        for (Annotation annotation : declaredAnnotations) {
-            Verify.Custom custom = annotation.annotationType().getDeclaredAnnotation(Verify.Custom.class);
-            if (custom == null) {
-                continue;
-            }
-            Verifier verifier;
-            try {
-                verifier = custom.value().newInstance();
-            } catch (IllegalAccessException | InstantiationException e) {
-                throw new VerifyException(e);
-            }
-            if (!verifier.test(annotation, metadata)) {
-                throw new VerifyException(
-                        "method [" + method.getDeclaringClass() + "@" + method.getName() + "] verify failed");
-            }
-        }
-        return metadata;
-    }
-
-    /**
-     * Post parse.
-     *
-     * @param methodExpr the method expr
-     */
-    void postParse(MethodExprRef methodExpr) {
+        return binding;
     }
 
     /**
@@ -156,46 +127,44 @@ public class ParseContext {
     }
 
     /**
-     * Parse method abs method define.
      *
-     * @param metadata the method metadata
-     * @return the abs method define
+     * @param binding the method binding
+     * @return the method expr ref
      * @throws VerifyException        the verify exception
      * @throws ClassNotFoundException the class not found exception
      * @throws ParseException         the parse exception
      */
-    public MethodExprRef parseMethod(AbsMethodMetadata metadata) throws VerifyException, ClassNotFoundException, ParseException {
-        if (metadata.isConstructor()) {
-            ParameterParser parametersParser = new ParameterParser(this, metadata, ArgsToken.ofAll());
+    public MethodExprRef resolveMethodRef(MethodBinding binding) throws VerifyException, ClassNotFoundException, ParseException {
+        if (binding.isConstructor()) {
+            ParameterParser parametersParser = new ParameterParser(this, binding, ArgsToken.ofAll());
             String[] types = parametersParser.getParameterTypes();
             Constructor<?> constructor = ReflectUtil.matchConstructor(rootType, types);
             if (constructor == null) {
                 throw new ParseException(
                         "Constructor not found in class '" + rootType + "' with args " + Arrays.toString(types));
             }
-            MethodExprRef methodExprRef = new MethodExprRef(metadata);
-            methodExprRef.addStepMethod(new ConstructorRef(metadata.getName(), constructor), ParameterLoader.DEFAULT);
+            MethodExprRef methodExprRef = new MethodExprRef(binding);
+            methodExprRef.addStepMethod(new ConstructorRef(binding.getName(), constructor), ParameterLoader.DEFAULT);
             return methodExprRef;
-        } else if (metadata.isSetter()) {
-            String expr = metadata.getExpr();
-            return parseFieldSetter(metadata, tokenParser.parse(expr));
         } else {
-            String expr = metadata.getExpr();
-            return parseMethodExpr(metadata, tokenParser.parse(expr));
+            String expr = binding.getExpr();
+            Tokens tokens = tokenParser.parse(expr);
+            binding.interceptTokens(tokens);
+            return binding.isSetter() ? resolveSetter(binding, tokens) : resolveExpr(binding, tokens);
         }
     }
 
     /**
-     * Parse field setter method expr ref.
+     * Resolve Setter
      *
-     * @param metadata the metadata
-     * @param tokens   the tokens
+     * @param binding the method binding
+     * @param tokens  the tokens
      * @return the method expr ref
      * @throws ClassNotFoundException the class not found exception
      */
-    public MethodExprRef parseFieldSetter(AbsMethodMetadata metadata, final Tokens tokens) throws ClassNotFoundException {
-        List<FieldRef> fieldRefs = this.parseFieldExpr(metadata, this.rootType, tokens);
-        MethodExprRef methodExprRef = new MethodExprRef(metadata);
+    public MethodExprRef resolveSetter(MethodBinding binding, final Tokens tokens) throws ClassNotFoundException {
+        List<FieldRef> fieldRefs = this.bindFieldExpr(binding, this.rootType, tokens);
+        MethodExprRef methodExprRef = new MethodExprRef(binding);
         for (int i = 0; i < fieldRefs.size() - 1; i++) {
             methodExprRef.addStepMethod(new FieldGetterMethodRef(fieldRefs.get(i)));
         }
@@ -204,36 +173,36 @@ public class ParseContext {
     }
 
     /**
-     * Parse method expr ref.
+     * Resolve method expr ref：把 tokens 里的字段名/方法名逐级绑定到 curType 上的真实成员。
      *
-     * @param metadata the metadata
-     * @param tokens   the tokens
+     * @param binding the method binding
+     * @param tokens  the tokens
      * @return the method expr ref
      * @throws ClassNotFoundException the class not found exception
      */
-    public MethodExprRef parseMethodExpr(AbsMethodMetadata metadata, final Tokens tokens) throws ClassNotFoundException {
-        // Parse all steps first.
+    public MethodExprRef resolveExpr(MethodBinding binding, final Tokens tokens) throws ClassNotFoundException {
+        // Bind all steps first.
         Iterator<SplitToken> tokensIterator = tokens.splitWithMethod();
         ArrayList<SplitToken> tokenList = new ArrayList<>();
         while (tokensIterator.hasNext()) {
             tokenList.add(tokensIterator.next());
         }
 
-        MethodExprRef methodExprRef = new MethodExprRef(metadata);
+        MethodExprRef methodExprRef = new MethodExprRef(binding);
         Class<?> curType = this.rootType;
         for (SplitToken splitToken : tokenList) {
             Tokens fieldsToken = (Tokens) splitToken.prefix;
             MethodToken methodToken = (MethodToken) splitToken.suffix;
 
             if (fieldsToken != null && fieldsToken.size() > 0) {
-                List<FieldRef> fieldRefs = parseFieldExpr(metadata, curType, fieldsToken);
+                List<FieldRef> fieldRefs = bindFieldExpr(binding, curType, fieldsToken);
                 for (FieldRef fieldRef : fieldRefs) {
                     methodExprRef.addStepMethod(new FieldGetterMethodRef(fieldRef));
                     curType = fieldRef.getReturnType();
                 }
             }
             if (methodToken != null) {
-                MethodExprStep step = parseMethodStep(metadata, curType, methodToken);
+                MethodExprStep step = bindMethodStep(binding, curType, methodToken);
                 methodExprRef.addStepMethod(step.getMethodRef(), step.getParameterLoader());
                 curType = Util.getClass(this.classLoader, methodExprRef.getReturnType().getClassName());
             }
@@ -243,21 +212,21 @@ public class ParseContext {
 
     /**
      *
-     * @param metadata    the method metadata
+     * @param binding     the method binding
      * @param curType     当前链路上的类型
      * @param methodToken the method token
      * @return the method expr step
      * @throws ClassNotFoundException the class not found exception
      */
-    MethodExprStep parseMethodStep(AbsMethodMetadata metadata, Class<?> curType, MethodToken methodToken) throws ClassNotFoundException {
-        ParameterParser parametersParser = new ParameterParser(this, metadata, methodToken.getArgsToken());
+    MethodExprStep bindMethodStep(MethodBinding binding, Class<?> curType, MethodToken methodToken) throws ClassNotFoundException {
+        ParameterParser parametersParser = new ParameterParser(this, binding, methodToken.getArgsToken());
         String[] types = parametersParser.getParameterTypes();
 
         MethodRef methodRef = matchesBuildinFunction(methodToken.methodName, types);
         if (methodRef == null) {
-            methodRef = matchMethodRef(metadata, curType, methodToken.methodName, types);
+            methodRef = matchMethodRef(binding, curType, methodToken.methodName, types);
         }
-        methodRef.setSuperClass(metadata.getInvokeSuper());
+        methodRef.setSuperClass(binding.getInvokeSuper());
         methodRef.setIndexs(methodToken.getIndexs());
         methodRef.setNullable(methodToken.isNullable());
         return new MethodExprStep(methodRef, parametersParser.getParameterLoader());
@@ -265,41 +234,41 @@ public class ParseContext {
 
     /**
      *
-     * @param metadata   the method metadata
+     * @param binding    the method binding
      * @param curType    当前链路上的类型
      * @param methodName the method name
      * @param types      the arg types
      * @return the method ref
      */
-    private MethodRef matchMethodRef(AbsMethodMetadata metadata, Class<?> curType, String methodName, String[] types) {
-        Method method = ReflectUtil.matchMethod(curType, methodName, metadata.getInvokeSuper(), types);
+    private MethodRef matchMethodRef(MethodBinding binding, Class<?> curType, String methodName, String[] types) {
+        Method method = ReflectUtil.matchMethod(curType, methodName, binding.getInvokeSuper(), types);
         if (method != null) {
             return new EarlyMethodRef(method);
         }
 
         // this 的方法列表里找不到，再到 @ImportStatic 导入的类里找静态方法
-        Method importMethod = matchImportStaticMethod(metadata, methodName, types);
+        Method importMethod = matchImportStaticMethod(binding, methodName, types);
         if (importMethod != null) {
             return new ImportedStaticMethodRef(importMethod);
         }
 
-        Boolean designateStatic = metadata.isDesignateStatic(methodName);
-        RuntimeMethodRef runtimeMethodRef = new RuntimeMethodRef(methodName, types).setAutolink(metadata.isAutolink());
+        Boolean designateStatic = binding.isDesignateStatic(methodName);
+        RuntimeMethodRef runtimeMethodRef = new RuntimeMethodRef(methodName, types).setAutolink(binding.isAutolink());
         runtimeMethodRef.setStatic(designateStatic);
         return runtimeMethodRef;
     }
 
 
     /**
-     * Parse field expr list.
+     * Bind field expr list.
      *
-     * @param metadata the metadata
+     * @param binding  the method binding
      * @param rootType the root type
      * @param tokens   the tokens
      * @return the list
      * @throws ClassNotFoundException the class not found exception
      */
-    public List<FieldRef> parseFieldExpr(AbsMethodMetadata metadata, Class<?> rootType, final Tokens tokens) throws ClassNotFoundException {
+    public List<FieldRef> bindFieldExpr(MethodBinding binding, Class<?> rootType, final Tokens tokens) throws ClassNotFoundException {
         Class<?> currentType = rootType;
         String fullField = null;
 
@@ -314,12 +283,12 @@ public class ParseContext {
             Field earlyField = token.getField(currentType);
             if (earlyField == null) {
                 // this 的字段列表里找不到，再到 @ImportStatic 导入的类里找静态字段
-                earlyField = findImportStaticField(metadata, fieldName);
+                earlyField = findImportStaticField(binding, fieldName);
             }
             fullField = Optional.ofNullable(fullField).map(i -> i + "." + fieldName).orElse(fieldName);
 
             // 使用@Typed指定的类型
-            Class<?> assignedType = Optional.ofNullable(metadata.getTyped(fullField, fieldName))
+            Class<?> assignedType = Optional.ofNullable(binding.getTyped(fullField, fieldName))
                     .map(t -> Util.getClass(this.classLoader, t))
                     .orElse(null);
             if (assignedType != null) {
@@ -328,7 +297,7 @@ public class ParseContext {
                 }
             }
 
-            Boolean designateStatic = metadata.isDesignateStatic(fullField);
+            Boolean designateStatic = binding.isDesignateStatic(fullField);
             FieldRef fieldRef = earlyField != null ? new EarlyFieldRef(earlyField)
                     : new RuntimeFieldRef(fieldName);
             fieldRef.setNullable(token.isNullable());
@@ -353,13 +322,13 @@ public class ParseContext {
     /**
      * 在 @ImportStatic 导入的类中查找静态方法（按声明顺序）
      *
-     * @param metadata   the method metadata
+     * @param binding    the method binding
      * @param methodName the method name
      * @param types      the arg types
      * @return 匹配到的静态方法，找不到返回 null
      */
-    Method matchImportStaticMethod(AbsMethodMetadata metadata, String methodName, String[] types) {
-        for (Class<?> clazz : getImportStaticClasses(metadata)) {
+    Method matchImportStaticMethod(MethodBinding binding, String methodName, String[] types) {
+        for (Class<?> clazz : getImportStaticClasses(binding)) {
             Method method = ReflectUtil.matchMethod(clazz, methodName, null, types);
             if (method != null && Modifier.isStatic(method.getModifiers())) {
                 return method;
@@ -371,12 +340,12 @@ public class ParseContext {
     /**
      * 在 @ImportStatic 导入的类中查找静态字段（按声明顺序）
      *
-     * @param metadata  the method metadata
+     * @param binding   the method binding
      * @param fieldName the field name
      * @return 匹配到的静态字段，找不到返回 null
      */
-    Field findImportStaticField(AbsMethodMetadata metadata, String fieldName) {
-        for (Class<?> clazz : getImportStaticClasses(metadata)) {
+    Field findImportStaticField(MethodBinding binding, String fieldName) {
+        for (Class<?> clazz : getImportStaticClasses(binding)) {
             Field field = ReflectUtil.getField(clazz, fieldName);
             if (field != null && Modifier.isStatic(field.getModifiers())) {
                 return field;
@@ -388,11 +357,11 @@ public class ParseContext {
     /**
      * 解析方法/接口上 @ImportStatic 导入的类（带缓存）
      *
-     * @param metadata the method metadata
+     * @param binding the method binding
      * @return the imported classes
      */
-    List<Class<?>> getImportStaticClasses(AbsMethodMetadata metadata) {
-        ImportStatic anno = metadata.getImportStatic();
+    List<Class<?>> getImportStaticClasses(MethodBinding binding) {
+        ImportStatic anno = binding.getImportStatic();
         if (anno == null) {
             return Collections.emptyList();
         }
@@ -418,7 +387,7 @@ public class ParseContext {
 
     private Class<?> loadImportClass(String name) {
         // 生成的实现类定义在接口的类加载器里，优先用它解析，保证 invokestatic 直调可解析
-        ClassLoader defineLoader = classMetadata.getDefineClass().getClassLoader();
+        ClassLoader defineLoader = interfaceDecl.getDefineClass().getClassLoader();
         try {
             return defineLoader.loadClass(name);
         } catch (ClassNotFoundException e) {

@@ -1,4 +1,4 @@
-package io.github.hhy50.linker.define.md;
+package io.github.hhy50.linker.define;
 
 import io.github.hhy50.linker.annotations.ImportStatic;
 import io.github.hhy50.linker.annotations.Runtime;
@@ -14,9 +14,9 @@ import java.util.*;
 import java.util.stream.Stream;
 
 /**
- * The type Abs interface metadata.
+ * 接口声明：linker 接口类本身 + 类级注解（@Typed、@Runtime.Static、@ImportStatic），以及绑定时依赖的目标类信息。
  */
-public class AbsInterfaceMetadata {
+public class InterfaceDecl {
 
     /**
      *
@@ -45,12 +45,12 @@ public class AbsInterfaceMetadata {
     private final Class<?> targetClass;
 
     /**
-     * Instantiates a new Abs interface metadata.
+     * Instantiates a new Interface decl.
      *
      * @param define      the define
      * @param targetClass the target class
      */
-    public AbsInterfaceMetadata(Class<?> define, Class<?> targetClass) {
+    public InterfaceDecl(Class<?> define, Class<?> targetClass) {
         this.interfaceClass = define;
         this.runtime = AnnotationUtils.isRuntime(define)
                 || SetTargetProvider.class.isAssignableFrom(define)

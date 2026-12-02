@@ -16,6 +16,6 @@ public class BytecodeFactory {
      * @return the method handle
      */
     public static MethodHandle generateInvoker(MethodExprRef methodExprRef) {
-        return new InvokerDecorator(methodExprRef.defineInvoker(), methodExprRef.getMetadata());
+        return new InvokerDecorator(methodExprRef.defineInvoker(), methodExprRef.getBinding());
     }
 }

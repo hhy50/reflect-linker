@@ -7,6 +7,15 @@ import java.util.List;
  */
 public interface Token {
 
+    default Tokens asTokens() {
+        if (kind() == Token.Kind.Tokens) {
+            return (Tokens) this;
+        }
+        Tokens tokens = new Tokens();
+        tokens.add(this);
+        return tokens;
+    }
+
     /**
      * The enum Kind.
      */

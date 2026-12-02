@@ -1,7 +1,7 @@
 package io.github.hhy50.linker.define.parameter;
 
-import io.github.hhy50.linker.define.ParseContext;
-import io.github.hhy50.linker.define.md.AbsMethodMetadata;
+import io.github.hhy50.linker.define.BindingProcessor;
+import io.github.hhy50.linker.define.MethodBinding;
 import io.github.hhy50.linker.exceptions.ParseException;
 import io.github.hhy50.linker.generate.InvokeClassImplBuilder;
 import io.github.hhy50.linker.generate.MethodBody;
@@ -11,7 +11,10 @@ import io.github.hhy50.linker.generate.bytecode.action.LdcLoadAction;
 import io.github.hhy50.linker.generate.bytecode.vars.VarInst;
 import io.github.hhy50.linker.generate.invoker.Getter;
 import io.github.hhy50.linker.generate.invoker.MethodExprInvoker;
-import io.github.hhy50.linker.token.*;
+import io.github.hhy50.linker.token.ArgsToken;
+import io.github.hhy50.linker.token.ConstToken;
+import io.github.hhy50.linker.token.PlaceholderToken;
+import io.github.hhy50.linker.token.Token;
 import org.objectweb.asm.Type;
 
 import java.lang.reflect.Parameter;
@@ -23,15 +26,15 @@ import static io.github.hhy50.linker.util.ParseUtil.getRawType;
 
 public class ParameterParser implements ParameterLoader {
 
-    private final ParseContext parseContext;
-    private final AbsMethodMetadata metadata;
+    private final BindingProcessor processor;
+    private final MethodBinding binding;
     private final ArgsToken argsToken;
     private final List<String> parameters;
     private final List<ArgumentLoader> argumentLoaders;
 
-    public ParameterParser(ParseContext parseContext, AbsMethodMetadata metadata, ArgsToken argsToken) throws ClassNotFoundException {
-        this.parseContext = parseContext;
-        this.metadata = metadata;
+    public ParameterParser(BindingProcessor processor, MethodBinding binding, ArgsToken argsToken) throws ClassNotFoundException {
+        this.processor = processor;
+        this.binding = binding;
         this.argsToken = argsToken;
         this.parameters = new ArrayList<>();
         this.argumentLoaders = new ArrayList<>();
@@ -48,8 +51,8 @@ public class ParameterParser implements ParameterLoader {
     }
 
     void parse() throws ClassNotFoundException {
-        Parameter[] parameters = metadata.getParameters();
-        if (metadata.isConstructor() || argsToken.isPlaceholderAll()) {
+        Parameter[] parameters = binding.getParameters();
+        if (binding.isConstructor() || argsToken.isPlaceholderAll()) {
             for (Parameter parameter : parameters) {
                 this.parameters.add(getRawType(parameter));
             }
@@ -113,21 +116,12 @@ public class ParameterParser implements ParameterLoader {
     }
 
     private ArgumentLoader parseExprArgument(Token token) throws ClassNotFoundException {
-        MethodExprInvoker exprInvoker = parseContext.parseMethodExpr(metadata, asTokens(token)).defineInvoker();
+        MethodExprInvoker exprInvoker = processor.resolveExpr(binding, token.asTokens()).defineInvoker();
         Type returnType = exprInvoker.getMethodType().getReturnType();
         if (Type.VOID_TYPE.equals(returnType)) {
             throw new ParseException("Invalid argument type");
         }
         return new ExprArgumentLoader(exprInvoker, returnType.getClassName());
-    }
-
-    private Tokens asTokens(Token token) {
-        if (token.kind() == Token.Kind.Tokens) {
-            return (Tokens) token;
-        }
-        Tokens tokens = new Tokens();
-        tokens.add(token);
-        return tokens;
     }
 
     private interface ArgumentLoader {

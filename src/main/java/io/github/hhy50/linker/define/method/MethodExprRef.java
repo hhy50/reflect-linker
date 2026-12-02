@@ -1,6 +1,6 @@
 package io.github.hhy50.linker.define.method;
 
-import io.github.hhy50.linker.define.md.AbsMethodMetadata;
+import io.github.hhy50.linker.define.MethodBinding;
 import io.github.hhy50.linker.define.parameter.ParameterLoader;
 import io.github.hhy50.linker.exceptions.ParseException;
 import io.github.hhy50.linker.generate.bytecode.vars.ObjectVar;
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  */
 public class MethodExprRef extends MethodRef {
 
-    private final AbsMethodMetadata metadata;
+    private final MethodBinding binding;
     private final List<Type> exceptionTypes;
     private final List<MethodExprStep> stepMethods;
     private final Type[] parameterTypes;
@@ -27,14 +27,14 @@ public class MethodExprRef extends MethodRef {
     /**
      * Instantiates a new Method ref.
      *
-     * @param metadata the metadata
+     * @param binding the method binding
      */
-    public MethodExprRef(AbsMethodMetadata metadata) {
-        super(metadata.getName());
-        this.metadata = metadata;
-        this.exceptionTypes = Arrays.stream(metadata.getExceptions()).map(Type::getType).collect(Collectors.toList());
+    public MethodExprRef(MethodBinding binding) {
+        super(binding.getName());
+        this.binding = binding;
+        this.exceptionTypes = Arrays.stream(binding.getExceptions()).map(Type::getType).collect(Collectors.toList());
         this.stepMethods = new ArrayList<>();
-        this.parameterTypes = Arrays.stream(metadata.getParameters()).map(p -> Type.getType(p.getType())).toArray(Type[]::new);
+        this.parameterTypes = Arrays.stream(binding.getParameters()).map(p -> Type.getType(p.getType())).toArray(Type[]::new);
     }
 
     /**
@@ -116,11 +116,11 @@ public class MethodExprRef extends MethodRef {
     }
 
     /**
-     * Gets metadata.
+     * Gets decl. 方法声明
      *
-     * @return the metadata
+     * @return the method decl
      */
-    public AbsMethodMetadata getMetadata() {
-        return this.metadata;
+    public MethodBinding getBinding() {
+        return this.binding;
     }
 }

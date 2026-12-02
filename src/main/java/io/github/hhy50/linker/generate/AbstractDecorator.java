@@ -1,6 +1,6 @@
 package io.github.hhy50.linker.generate;
 
-import io.github.hhy50.linker.define.md.AbsMethodMetadata;
+import io.github.hhy50.linker.define.MethodBinding;
 import io.github.hhy50.linker.generate.bytecode.action.*;
 import io.github.hhy50.linker.generate.bytecode.vars.ObjectVar;
 import io.github.hhy50.linker.generate.bytecode.vars.VarInst;
@@ -25,7 +25,7 @@ public abstract class AbstractDecorator extends MethodHandle {
     /**
      * The Method define.
      */
-    protected final AbsMethodMetadata metadata;
+    protected final MethodBinding binding;
     /**
      * The Auto link result.
      */
@@ -36,14 +36,14 @@ public abstract class AbstractDecorator extends MethodHandle {
     /**
      * Instantiates a new Abstract decorator.
      *
-     * @param metadata the method
+     * @param binding the method
      */
-    protected AbstractDecorator(AbsMethodMetadata metadata) {
-        Objects.requireNonNull(metadata);
+    protected AbstractDecorator(MethodBinding binding) {
+        Objects.requireNonNull(binding);
 
-        this.metadata = metadata;
-        this.autolink = metadata.isAutolink();
-        this.isConstructor = metadata.isConstructor();
+        this.binding = binding;
+        this.autolink = binding.isAutolink();
+        this.isConstructor = binding.isConstructor();
     }
 
     /**
@@ -54,7 +54,7 @@ public abstract class AbstractDecorator extends MethodHandle {
      * @return the var inst [ ]
      */
     protected VarInst[] typecastArgs(VarInst[] args, Type[] expectArgsType) {
-        Class<?>[] parameterTypes = metadata.getReflect().getParameterTypes();
+        Class<?>[] parameterTypes = binding.getReflect().getParameterTypes();
         // 校验入参类型
         VarInst[] realArgs = new VarInst[args.length];
         for (int i = 0; i < args.length; i++) {
@@ -83,7 +83,7 @@ public abstract class AbstractDecorator extends MethodHandle {
      */
     protected ChainAction<VarInst> typecastResult(ChainAction<VarInst> retChain) {
         return retChain.mapBody( (body, varInst) -> {
-            Method method = metadata.getReflect();
+            Method method = binding.getReflect();
             Class<?> returnClassType = method.getReturnType();
             Type retType = Type.getType(returnClassType);
             boolean linkresult = this.autolink || AnnotationUtils.isAutolink(returnClassType);

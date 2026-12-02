@@ -131,4 +131,12 @@ public class ReflectUtil {
         }
         return null;
     }
+
+    public static <T> T newInstance(Class<? extends T> clazz) {
+        try {
+            return clazz.newInstance();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

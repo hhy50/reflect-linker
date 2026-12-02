@@ -1,7 +1,6 @@
 package io.github.hhy50.linker.define;
 
 import io.github.hhy50.linker.annotations.Target;
-import io.github.hhy50.linker.define.md.AbsInterfaceMetadata;
 import io.github.hhy50.linker.define.method.MethodExprRef;
 import io.github.hhy50.linker.exceptions.ParseException;
 import io.github.hhy50.linker.exceptions.VerifyException;
@@ -53,8 +52,8 @@ public class ClassDefineParser {
      * @throws ClassNotFoundException the class not found exception
      */
     public static GeneratedClass parseClass(Class<?> define, Class<?> targetClass) throws ParseException, IOException, ClassNotFoundException {
-        AbsInterfaceMetadata classMetadata = new AbsInterfaceMetadata(define, targetClass);
-        boolean runtime = classMetadata.isRuntime();
+        InterfaceDecl interfaceDecl = new InterfaceDecl(define, targetClass);
+        boolean runtime = interfaceDecl.isRuntime();
         Class<?> parseTargetClass = runtime ? Object.class : targetClass;
         String dynKey = parseTargetClass == Object.class ? "runtime" : parseTargetClass.getName().replace('.', '_');
         String implClassName = define.getName() + "$" + dynKey;
@@ -64,9 +63,9 @@ public class ClassDefineParser {
             return cached;
         }
 
-        ParseContext parseContext = new ParseContext(classMetadata, parseTargetClass);
-        parseContext.setClassLoader(parseTargetClass.getClassLoader());
-        List<MethodExprRef> absMethods = parseContext.parse();
+        BindingProcessor bindingProcessor = new BindingProcessor(interfaceDecl, parseTargetClass);
+        bindingProcessor.setClassLoader(parseTargetClass.getClassLoader());
+        List<MethodExprRef> methodExprs = bindingProcessor.process();
 
         List<Class<?>> interfaces = new ArrayList<>();
         interfaces.add(define);
@@ -74,7 +73,7 @@ public class ClassDefineParser {
             interfaces.add(RuntimeProvider.class);
         }
 
-        GeneratedClass generatedClass = ClassImplGenerator.generateBytecode(classMetadata, implClassName, absMethods, interfaces);
+        GeneratedClass generatedClass = ClassImplGenerator.generateBytecode(interfaceDecl, implClassName, methodExprs, interfaces);
         PARSED.put(implClassName, new SoftReference<>(generatedClass));
         return generatedClass;
     }

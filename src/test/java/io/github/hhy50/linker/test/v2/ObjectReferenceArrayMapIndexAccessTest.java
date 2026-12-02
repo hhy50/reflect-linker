@@ -3,9 +3,9 @@ package io.github.hhy50.linker.test.v2;
 import io.github.hhy50.linker.LinkerFactory;
 import io.github.hhy50.linker.annotations.Field;
 import io.github.hhy50.linker.annotations.Method;
-import io.github.hhy50.linker.define.ParseContext;
-import io.github.hhy50.linker.define.md.AbsInterfaceMetadata;
-import io.github.hhy50.linker.define.md.AbsMethodMetadata;
+import io.github.hhy50.linker.define.BindingProcessor;
+import io.github.hhy50.linker.define.InterfaceDecl;
+import io.github.hhy50.linker.define.MethodBinding;
 import io.github.hhy50.linker.define.method.EarlyMethodRef;
 import io.github.hhy50.linker.define.method.MethodExprRef;
 import io.github.hhy50.linker.define.method.MethodExprStep;
@@ -244,17 +244,17 @@ public class ObjectReferenceArrayMapIndexAccessTest {
 
     @Test
     public void shouldKeepComponentTypeWhenMethodFollowsFieldIndex() throws Exception {
-        AbsInterfaceMetadata interfaceMetadata = new AbsInterfaceMetadata(
+        InterfaceDecl interfaceDecl = new InterfaceDecl(
                 FieldIndexMethodLinker.class,
                 ObjectReferenceIndexTarget.class
         );
-        ParseContextArrayIndexTypeRegressionTest.ParseContextLinker parseContext = LinkerFactory
-                .createStaticLinker(ParseContextArrayIndexTypeRegressionTest.ParseContextLinker.class, ParseContext.class)
-                .newInstance(interfaceMetadata, ObjectReferenceIndexTarget.class);
-        parseContext.setClassLoader(ObjectReferenceIndexTarget.class.getClassLoader());
+        LinkerProcessorArrayIndexTypeRegressionTest.BindingContextLinker bindingContext = LinkerFactory
+                .createStaticLinker(LinkerProcessorArrayIndexTypeRegressionTest.BindingContextLinker.class, BindingProcessor.class)
+                .newInstance(interfaceDecl, ObjectReferenceIndexTarget.class);
+        bindingContext.setClassLoader(ObjectReferenceIndexTarget.class.getClassLoader());
 
         java.lang.reflect.Method reflectMethod = FieldIndexMethodLinker.class.getMethod("secondRowFirstUserName");
-        MethodExprRef exprRef = parseContext.parseMethod(parseContext.preParse(interfaceMetadata, reflectMethod));
+        MethodExprRef exprRef = bindingContext.resolveMethodRef(bindingContext.newBinding(interfaceDecl, reflectMethod));
         List<MethodExprStep> steps = exprRef.getStepMethods();
 
         Assert.assertEquals(2, steps.size());
@@ -308,7 +308,7 @@ public class ObjectReferenceArrayMapIndexAccessTest {
         return new ObjectReferenceIndexTarget(userArray, userGrid, userMap, mixed, userList, userLists);
     }
 
-    public static class ParseContextArrayIndexTypeRegressionTest {
+    public static class LinkerProcessorArrayIndexTypeRegressionTest {
 
         public interface SingleIndexMethodArrayLinker {
 
@@ -342,9 +342,9 @@ public class ObjectReferenceArrayMapIndexAccessTest {
 
         public static class ArrayIndexTarget {
 
-            private final UserValue[] users = new UserValue[]{new ParseContextArrayIndexTypeRegressionTest.UserValue("alpha")};
+            private final UserValue[] users = new UserValue[]{new LinkerProcessorArrayIndexTypeRegressionTest.UserValue("alpha")};
 
-            private final UserValue[][] userGrid = new UserValue[][]{{new ParseContextArrayIndexTypeRegressionTest.UserValue("bravo")}, {new ParseContextArrayIndexTypeRegressionTest.UserValue("charlie")}};
+            private final UserValue[][] userGrid = new UserValue[][]{{new LinkerProcessorArrayIndexTypeRegressionTest.UserValue("bravo")}, {new LinkerProcessorArrayIndexTypeRegressionTest.UserValue("charlie")}};
 
             public UserValue[] users() {
                 return users;
@@ -357,7 +357,7 @@ public class ObjectReferenceArrayMapIndexAccessTest {
 
         @Test
         public void shouldKeepComponentTypeAfterSingleDimMethodIndex() throws Exception {
-            MethodExprRef exprRef = parseMethodExpr(
+            MethodExprRef exprRef = bindMethodExpr(
                     SingleIndexMethodArrayLinker.class,
                     "firstUserName",
                     ArrayIndexTarget.class
@@ -374,7 +374,7 @@ public class ObjectReferenceArrayMapIndexAccessTest {
 
         @Test
         public void shouldKeepComponentTypeAfterMultiDimMethodIndex() throws Exception {
-            MethodExprRef exprRef = parseMethodExpr(
+            MethodExprRef exprRef = bindMethodExpr(
                     MultiIndexMethodArrayLinker.class,
                     "secondRowFirstUserName",
                     ArrayIndexTarget.class
@@ -391,7 +391,7 @@ public class ObjectReferenceArrayMapIndexAccessTest {
 
         @Test
         public void shouldKeepComponentTypeAfterMultiDimFieldIndex() throws Exception {
-            MethodExprRef exprRef = parseMethodExpr(
+            MethodExprRef exprRef = bindMethodExpr(
                     MultiIndexFieldArrayLinker.class,
                     "secondRowFirstUserNameByField",
                     ArrayIndexTarget.class
@@ -406,25 +406,25 @@ public class ObjectReferenceArrayMapIndexAccessTest {
             );
         }
 
-        private MethodExprRef parseMethodExpr(Class<?> defineClass, String methodName, Class<?> targetClass) throws Exception {
-            AbsInterfaceMetadata interfaceMetadata = new AbsInterfaceMetadata(defineClass, targetClass);
+        private MethodExprRef bindMethodExpr(Class<?> defineClass, String methodName, Class<?> targetClass) throws Exception {
+            InterfaceDecl interfaceDecl = new InterfaceDecl(defineClass, targetClass);
 
-            ParseContextLinker parseContext = LinkerFactory.createStaticLinker(ParseContextLinker.class, ParseContext.class)
-                    .newInstance(interfaceMetadata, targetClass);
-            parseContext.setClassLoader(targetClass.getClassLoader());
+            BindingContextLinker bindingContext = LinkerFactory.createStaticLinker(BindingContextLinker.class, BindingProcessor.class)
+                    .newInstance(interfaceDecl, targetClass);
+            bindingContext.setClassLoader(targetClass.getClassLoader());
             java.lang.reflect.Method reflectMethod = defineClass.getMethod(methodName);
-            return parseContext.parseMethod(parseContext.preParse(interfaceMetadata, reflectMethod));
+            return bindingContext.resolveMethodRef(bindingContext.newBinding(interfaceDecl, reflectMethod));
         }
 
-        interface ParseContextLinker {
+        interface BindingContextLinker {
             @Method.Constructor
-            ParseContextLinker newInstance(AbsInterfaceMetadata metadata, Class<?> targetClass);
+            BindingContextLinker newInstance(InterfaceDecl decl, Class<?> targetClass);
 
             void setClassLoader(ClassLoader classLoader);
 
-            AbsMethodMetadata preParse(AbsInterfaceMetadata classMetadata, java.lang.reflect.Method method);
+            MethodBinding newBinding(InterfaceDecl interfaceDecl, java.lang.reflect.Method method);
 
-            MethodExprRef parseMethod(AbsMethodMetadata metadata);
+            MethodExprRef resolveMethodRef(MethodBinding binding);
         }
     }
 }

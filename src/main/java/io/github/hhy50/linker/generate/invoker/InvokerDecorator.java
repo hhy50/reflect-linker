@@ -1,6 +1,6 @@
 package io.github.hhy50.linker.generate.invoker;
 
-import io.github.hhy50.linker.define.md.AbsMethodMetadata;
+import io.github.hhy50.linker.define.MethodBinding;
 import io.github.hhy50.linker.generate.AbstractDecorator;
 import io.github.hhy50.linker.generate.InvokeClassImplBuilder;
 import io.github.hhy50.linker.generate.bytecode.action.ChainAction;
@@ -23,10 +23,10 @@ public class InvokerDecorator extends AbstractDecorator {
      * Instantiates a new Invoker decorator.
      *
      * @param invoker  the invoker
-     * @param metadata the metadata
+     * @param binding the method decl
      */
-    public InvokerDecorator(MethodExprInvoker invoker, AbsMethodMetadata metadata) {
-        super(metadata);
+    public InvokerDecorator(MethodExprInvoker invoker, MethodBinding binding) {
+        super(binding);
         Objects.requireNonNull(invoker);
         this.invoker = invoker;
     }

@@ -2,7 +2,6 @@ package io.github.hhy50.linker.define.method;
 
 import io.github.hhy50.linker.generate.MethodHandle;
 import io.github.hhy50.linker.generate.bytecode.vars.ObjectVar;
-
 import io.github.hhy50.linker.util.TypeUtil;
 import org.objectweb.asm.Type;
 

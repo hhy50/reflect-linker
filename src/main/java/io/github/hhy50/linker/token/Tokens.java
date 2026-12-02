@@ -58,22 +58,16 @@ public class Tokens implements Iterable<Token>, Token {
         return new IteratorSplitMethod(this);
     }
 
-    /**
-     * 统计 token 链中的方法调用个数，包括方法参数里的嵌套表达式。
-     *
-     * @return the int
-     */
     public int countMethods() {
-        return countMethods(this);
-    }
-
-    private static int countMethods(Iterable<Token> tokens) {
         int count = 0;
-        for (Token token : tokens) {
+        for (Token token : this) {
             if (token.kind() == Kind.Method) {
-                count += 1 + countMethods(((MethodToken) token).getArgsToken());
+                count++;
+                for (Token arg : ((MethodToken) token).getArgsToken()) {
+                    count += arg.asTokens().countMethods();
+                }
             } else if (token.kind() == Kind.Tokens) {
-                count += countMethods((Tokens) token);
+                count += token.asTokens().countMethods();
             }
         }
         return count;
